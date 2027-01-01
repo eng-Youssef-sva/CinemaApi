@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212164608_InitialCreation";
+    public override string LastMigrationId => "20270101144635_AddManagementIdentitySchema";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -147,6 +147,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(max)");
 
                 b.Property<decimal>("Price")
+                    .HasPrecision(18, 2)
                     .HasColumnType("decimal(18,2)");
 
                 b.Property<DateTime>("StartDate")
@@ -159,6 +160,103 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("CinemaId");
 
                 b.ToTable("Movies");
+            });
+
+        modelBuilder.Entity("CinemaApi.Models.Role", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.HasKey("Id");
+
+                b.ToTable("Roles");
+
+                b.HasData(
+                    new
+                    {
+                        Id = 1,
+                        Description = "Administrator role",
+                        Name = "Admin"
+                    },
+                    new
+                    {
+                        Id = 2,
+                        Description = "Regular user role",
+                        Name = "User"
+                    },
+                    new
+                    {
+                        Id = 3,
+                        Description = "Manager role",
+                        Name = "Manager"
+                    });
+            });
+
+        modelBuilder.Entity("CinemaApi.Models.User", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Email")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("FirstName")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit");
+
+                b.Property<DateTime?>("LastLogin")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("LastName")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("PasswordHash")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.HasKey("Id");
+
+                b.ToTable("Users");
+            });
+
+        modelBuilder.Entity("CinemaApi.Models.UserRole", b =>
+            {
+                b.Property<int>("UserId")
+                    .HasColumnType("int");
+
+                b.Property<int>("RoleId")
+                    .HasColumnType("int");
+
+                b.Property<int>("Id")
+                    .HasColumnType("int");
+
+                b.HasKey("UserId", "RoleId");
+
+                b.HasIndex("RoleId");
+
+                b.ToTable("UserRoles");
             });
 
         modelBuilder.Entity("CinemaApi.Models.ActorMovie", b =>
@@ -199,6 +297,25 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Cinema");
             });
 
+        modelBuilder.Entity("CinemaApi.Models.UserRole", b =>
+            {
+                b.HasOne("CinemaApi.Models.Role", "Role")
+                    .WithMany("UserRoles")
+                    .HasForeignKey("RoleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("CinemaApi.Models.User", "User")
+                    .WithMany("UserRoles")
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Role");
+
+                b.Navigation("User");
+            });
+
         modelBuilder.Entity("CinemaApi.Models.Actor", b =>
             {
                 b.Navigation("ActorMovies");
@@ -217,6 +334,16 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("CinemaApi.Models.Movie", b =>
             {
                 b.Navigation("ActorMovies");
+            });
+
+        modelBuilder.Entity("CinemaApi.Models.Role", b =>
+            {
+                b.Navigation("UserRoles");
+            });
+
+        modelBuilder.Entity("CinemaApi.Models.User", b =>
+            {
+                b.Navigation("UserRoles");
             });
 #pragma warning restore 612, 618
     }

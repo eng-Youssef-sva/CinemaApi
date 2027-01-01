@@ -1,0 +1,82 @@
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cinema management</title>
+    <link rel="stylesheet" href="@Url.Content("~/assets/css/theme.min.css")" />
+    <style>
+        body { background: #f3f5f9; color: #243047; }
+        .workspace { max-width: 1150px; margin: 0 auto; padding: 2rem 1rem; }
+        .panel { background: white; border: 1px solid #dce2ec; border-radius: 14px; padding: 1.4rem; margin-top: 1rem; }
+        .eyebrow { color: #536783; font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+        .tabs { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1.5rem 0; }
+        .table-wrap { overflow-x: auto; }
+        .fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 1rem; }
+        .field label { display: block; font-weight: 600; margin-bottom: .3rem; }
+        .field input, .field select, .field textarea { width: 100%; }
+        .actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+        #notice:empty { display: none; }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+<main class="workspace" id="management" data-api="@Url.Content("~/api/")">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div><div class="eyebrow">Cinema dashboard</div><h1 class="mb-0">Content management</h1></div>
+        <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Home")">Dashboard</a>
+    </div>
+    <section class="panel" id="auth-panel">
+        <form id="login-form" class="d-flex align-items-end flex-wrap gap-2">
+            <div><label for="login-email">Email</label><input class="form-control" id="login-email" type="email" autocomplete="username" required /></div>
+            <div><label for="login-password">Password</label><input class="form-control" id="login-password" type="password" autocomplete="current-password" required /></div>
+            <button class="btn btn-primary" type="submit">Sign in to manage</button>
+        </form>
+        <button class="btn btn-link px-0" id="show-register" type="button">Create account</button>
+        <form id="register-form" hidden>
+            <div class="fields">
+                <div class="field"><label for="register-first">First name</label><input class="form-control" id="register-first" autocomplete="given-name" required /></div>
+                <div class="field"><label for="register-last">Last name</label><input class="form-control" id="register-last" autocomplete="family-name" required /></div>
+                <div class="field"><label for="register-email">Email</label><input class="form-control" id="register-email" type="email" autocomplete="email" required /></div>
+                <div class="field"><label for="register-password">Password</label><input class="form-control" id="register-password" type="password" autocomplete="new-password" required /></div>
+                <div class="field"><label for="register-confirm">Confirm password</label><input class="form-control" id="register-confirm" type="password" autocomplete="new-password" required /></div>
+            </div>
+            <div class="actions mt-3">
+                <button class="btn btn-primary" type="submit">Register</button>
+                <button class="btn btn-outline-secondary" id="back-login" type="button">Back to sign in</button>
+            </div>
+            <p class="mt-2 mb-0">New accounts need a Manager or Admin role to edit content.</p>
+        </form>
+        <div id="signed-in" hidden><span>Management session active</span> <button class="btn btn-outline-secondary" id="sign-out" type="button">Sign out</button></div>
+    </section>
+    <nav class="tabs" id="tabs" aria-label="Manage records"></nav>
+    <div id="notice" role="status" aria-live="polite" class="alert"></div>
+    <section class="panel" id="editor" hidden>
+        <h2 id="editor-title" class="h4"></h2>
+        <form id="record-form">
+            <div class="fields" id="fields"></div>
+            <div class="actions mt-3">
+                <button class="btn btn-primary" type="submit" id="save">Save</button>
+                <button class="btn btn-outline-secondary" type="button" id="cancel">Cancel</button>
+            </div>
+        </form>
+    </section>
+    <section class="panel">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h2 class="h4 mb-0" id="list-title">Records</h2>
+            <div class="actions">
+                <button class="btn btn-outline-secondary" id="refresh" type="button">Refresh</button>
+                <button class="btn btn-primary" id="add" type="button">Add record</button>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="table table-striped align-middle">
+                <thead id="head"></thead><tbody id="rows"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<script src="@Url.Content("~/js/management.js")" defer></script>
+</body>
+</html>
